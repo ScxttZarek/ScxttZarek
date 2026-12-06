@@ -70,3 +70,10 @@ test("channel and category changes recheck authorization in the SQL that writes"
   assert.match(s,/v3_user_permission\(server_id/);
  }
 });
+
+test("sidebar distinguishes signal reconnection and disconnection",()=>{
+ const s=code("v2/nova-app.tsx");
+ assert.match(s,/ConnectionState.SignalReconnecting\?"Reconectando…"/);
+ assert.match(s,/ConnectionState.Disconnected\?"Desconectado"/);
+ assert.match(code("v2-enable-home.js"),/LunaCall 4\.0 \| Seu ponto de encontro/);
+});
