@@ -10,7 +10,7 @@ export async function GET(request:Request){
  }catch{return asJson("Não foi possível carregar categorias.",503);}
 }
 export async function POST(request:Request){
- const fail=mutation(request,"categories",20);if(fail)return fail;
+ const fail=await mutation(request,"categories",20);if(fail)return fail;
  try{
   const user=await getUser();if(!user)return asJson("Entre na conta.",401);
   const b=await request.json() as Record<string,unknown>;
@@ -23,7 +23,7 @@ export async function POST(request:Request){
  }catch(e){if(String(e).includes("23505"))return asJson("Categoria já existente.",409);return asJson("Não foi possível criar categoria.",503);}
 }
 export async function PATCH(request:Request){
- const fail=mutation(request,"categories",25);if(fail)return fail;
+ const fail=await mutation(request,"categories",25);if(fail)return fail;
  try{
   const user=await getUser();if(!user)return asJson("Entre na conta.",401);
   const b=await request.json() as Record<string,unknown>;
@@ -37,7 +37,7 @@ export async function PATCH(request:Request){
  }catch(e){if(String(e).includes("23505"))return asJson("Categoria já existente.",409);return asJson("Não foi possível editar categoria.",503);}
 }
 export async function DELETE(request:Request){
- const fail=mutation(request,"categories",12);if(fail)return fail;
+ const fail=await mutation(request,"categories",12);if(fail)return fail;
  try{
   const user=await getUser();if(!user)return asJson("Entre na conta.",401);
   const b=await request.json() as Record<string,unknown>;

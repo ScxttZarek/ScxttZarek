@@ -3,7 +3,7 @@ import { getLiveKitWsUrl,getRoomService } from "@/lib/livekit/server";
 import { db,getUser,asJson,isUuid,mutation,json } from "@/lib/v3/community";
 export const runtime="nodejs";
 export async function POST(request:Request){
- const fail=mutation(request,"voice",24);if(fail)return fail;
+ const fail=await mutation(request,"voice",24);if(fail)return fail;
  try{
   const user=await getUser();if(!user)return asJson("Entre na conta.",401);
   const b=await request.json() as Record<string,unknown>;

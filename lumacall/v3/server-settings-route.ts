@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { db,getUser,asJson,isUuid,textValue,mutation,member,json } from "@/lib/v3/community";
 export const runtime="nodejs";
 export async function PATCH(request:Request){
- const fail=mutation(request,"server-settings",18);if(fail)return fail;
+ const fail=await mutation(request,"server-settings",18);if(fail)return fail;
  try{
   const user=await getUser();if(!user)return asJson("Entre na conta.",401);
   const b=await request.json() as Record<string,unknown>;
@@ -40,7 +40,7 @@ export async function PATCH(request:Request){
  }catch{return asJson("Não foi possível atualizar o servidor.",503);}
 }
 export async function POST(request:Request){
- const fail=mutation(request,"invite-rotate",6);if(fail)return fail;
+ const fail=await mutation(request,"invite-rotate",6);if(fail)return fail;
  try{
   const user=await getUser();if(!user)return asJson("Entre na conta.",401);
   const b=await request.json() as Record<string,unknown>;

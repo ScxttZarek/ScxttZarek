@@ -30,7 +30,7 @@ export async function GET(request:Request){
  }catch{return asJson("Não foi possível carregar as mensagens.",503);}
 }
 export async function POST(request:Request){
- const fail=mutation(request,"messages",65);if(fail)return fail;
+ const fail=await mutation(request,"messages",65);if(fail)return fail;
  try{
   const user=await getUser();if(!user)return asJson("Entre na conta.",401);
   const b=await request.json() as Record<string,unknown>;
@@ -38,12 +38,15 @@ export async function POST(request:Request){
    const id=typeof b.messageId==="string"&&/^\d+$/.test(b.messageId)?b.messageId:null;
    const emoji=typeof b.emoji==="string"?b.emoji:"";
    if(!id||!["👍","❤️","😂","😮","😢","🔥","👀","🎉"].includes(emoji))return asJson("Reação inválida.");
-   const m=await db<{channel_id:string}>("SELECT channel_id FROM v2_messages WHERE id=$1 AND deleted_at IS NULL",[id]);
-   if(!m[0]||!(await readable(m[0].channel_id,user.id)))return asJson("Mensagem indisponível.",403);
-   const old=await db("SELECT 1 FROM v3_reactions WHERE message_id=$1 AND user_id=$2 AND emoji=$3",[id,user.id,emoji]);
-   if(old.length)await db("DELETE FROM v3_reactions WHERE message_id=$1 AND user_id=$2 AND emoji=$3",[id,user.id,emoji]);
-   else await db("INSERT INTO v3_reactions(message_id,user_id,emoji) VALUES($1,$2,$3) ON CONFLICT DO NOTHING",[id,user.id,emoji]);
-   return json({ok:true,selected:old.length===0});
+   const changed=await db<{allowed:boolean;selected:boolean}>(
+    "WITH permitted AS (SELECT m.id FROM v2_messages m JOIN v3_channels c ON c.id=m.channel_id "+
+    "WHERE m.id=$1::bigint AND m.deleted_at IS NULL AND c.kind='text' AND c.archived_at IS NULL AND v3_can_read_channel(c.id,$2::uuid)), "+
+    "removed AS (DELETE FROM v3_reactions WHERE message_id IN (SELECT id FROM permitted) AND user_id=$2::uuid AND emoji=$3 RETURNING message_id), "+
+    "added AS (INSERT INTO v3_reactions(message_id,user_id,emoji) SELECT id,$2::uuid,$3 FROM permitted WHERE NOT EXISTS(SELECT 1 FROM removed) ON CONFLICT DO NOTHING RETURNING message_id) "+
+    "SELECT EXISTS(SELECT 1 FROM permitted) AS allowed, NOT EXISTS(SELECT 1 FROM removed) AS selected",
+    [id,user.id,emoji]);
+   if(!changed[0]?.allowed)return asJson("Mensagem indisponível.",403);
+   return json({ok:true,selected:changed[0].selected});
   }
   if(!isUuid(b.channelId)||typeof b.content!=="string")return asJson("Canal ou mensagem inválidos.");
   const content=b.content.trim();
@@ -62,7 +65,7 @@ export async function POST(request:Request){
  }catch{return asJson("Não foi possível enviar a mensagem.",503);}
 }
 export async function PATCH(request:Request){
- const fail=mutation(request,"message-edit",30);if(fail)return fail;
+ const fail=await mutation(request,"message-edit",30);if(fail)return fail;
  try{
   const user=await getUser();if(!user)return asJson("Entre na conta.",401);
   const b=await request.json() as Record<string,unknown>;
@@ -83,7 +86,7 @@ export async function PATCH(request:Request){
  }catch{return asJson("Não foi possível editar a mensagem.",503);}
 }
 export async function DELETE(request:Request){
- const fail=mutation(request,"message-delete",30);if(fail)return fail;
+ const fail=await mutation(request,"message-delete",30);if(fail)return fail;
  try{
   const user=await getUser();if(!user)return asJson("Entre na conta.",401);
   const b=await request.json() as Record<string,unknown>;

@@ -39,8 +39,8 @@ test("moderation explicitly tries to disconnect former members from active LiveK
 });
 test("new account registration requires at least eight characters, with legacy login retained",()=>{
  const auth=load("v2/auth-route.ts"),app=load("v2/nova-app.tsx");
- assert.match(auth,/if\(secret\.length<8\)/);
- assert.match(app,/authMode==="register"\?8:4/);
+ assert.match(auth,/if\(secret\.length<12\)/);
+ assert.match(app,/authMode==="register"\?12:4/);
 });
 test("profile validation happens before any database UPDATE",()=>{
  const s=load("v2/profile-route.ts");

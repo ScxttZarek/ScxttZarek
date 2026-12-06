@@ -37,7 +37,7 @@ export async function GET(request:Request){
  }catch{return asJson("Não foi possível carregar moderação.",503);}
 }
 export async function POST(request:Request){
- const fail=mutation(request,"moderation",20);if(fail)return fail;
+ const fail=await mutation(request,"moderation",20);if(fail)return fail;
  try{
   const user=await getUser();if(!user)return asJson("Entre na conta.",401);
   const b=await request.json() as Record<string,unknown>;

@@ -171,7 +171,7 @@ export function CommunityPanel({serverId,serverName,serverIcon,inviteCode,isOwne
     <button className={tab==="roles"?"selected":""} onClick={()=>setTab("roles")}><Shield size={16}/> Cargos</button>
     <button className={tab==="members"?"selected":""} onClick={()=>setTab("members")}><Users size={16}/> Membros</button>
     {canModerate&&<button className={tab==="bans"?"selected":""} onClick={()=>setTab("bans")}><Ban size={16}/> Banimentos</button>}
-    <div className="v3-community-nav-caption">LumaCall 3.0 · Comunidade</div>
+    <div className="v3-community-nav-caption">LunaCall 4.0 · Comunidade</div>
    </aside>
    <div className="v3-community-content">
     <header className="v3-community-heading"><div><span>SEU SERVIDOR</span><h2>{tab==="server"?"Visão geral":tab==="channels"?"Canais":tab==="roles"?"Cargos e permissões":tab==="members"?"Membros":"Banimentos"}</h2></div>

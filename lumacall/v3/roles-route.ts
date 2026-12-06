@@ -117,7 +117,7 @@ export async function GET(request:Request){
  }catch{return asJson("Não foi possível carregar os cargos.",503);}
 }
 export async function POST(request:Request){
- const fail=mutation(request,"roles",12);if(fail)return fail;
+ const fail=await mutation(request,"roles",12);if(fail)return fail;
  try{
   const u=await getUser();if(!u)return asJson("Entre na conta.",401);
   const b=await request.json() as Record<string,unknown>;
@@ -132,7 +132,7 @@ export async function POST(request:Request){
  }catch(e){if(String(e).includes("23505"))return asJson("Cargo já existente.",409);return asJson("Não foi possível criar o cargo.",503);}
 }
 export async function PATCH(request:Request){
- const fail=mutation(request,"roles",36);if(fail)return fail;
+ const fail=await mutation(request,"roles",36);if(fail)return fail;
  try{
   const u=await getUser();if(!u)return asJson("Entre na conta.",401);
   const b=await request.json() as Record<string,unknown>;
@@ -163,7 +163,7 @@ export async function PATCH(request:Request){
  }catch(e){if(String(e).includes("23505"))return asJson("Já existe cargo com esse nome.",409);return asJson("Não foi possível alterar o cargo.",503);}
 }
 export async function DELETE(request:Request){
- const fail=mutation(request,"roles",12);if(fail)return fail;
+ const fail=await mutation(request,"roles",12);if(fail)return fail;
  try{
   const u=await getUser();if(!u)return asJson("Entre na conta.",401);
   const b=await request.json() as Record<string,unknown>;

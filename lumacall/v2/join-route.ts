@@ -1,11 +1,11 @@
 import { db } from "./database";
 import { getUser,asJson,verifyOrigin } from "./auth";
-import { allowRequest, requestIp } from "@/lib/rate-limit";
+import { limitRequest } from "@/lib/v2/shared-rate-limit";
 export async function POST(request:Request){
   if(!verifyOrigin(request))return asJson("Origem inválida.",403);
-  if(!allowRequest("v2-join:"+requestIp(request.headers),15,60_000))return asJson("Muitas tentativas.",429);
   try{
     const user=await getUser();if(!user)return asJson("Entre na conta.",401);
+    const limited=await limitRequest(request,"v2-join",15,user.id);if(limited)return limited;
     const {code}=await request.json() as {code?:unknown};
     if(typeof code!=="string")return asJson("Código de convite inválido.");
     const normalizedCode=code.trim().toUpperCase();

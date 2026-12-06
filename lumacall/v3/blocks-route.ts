@@ -8,7 +8,7 @@ export async function GET(){
  }catch{return asJson("Não foi possível carregar bloqueios.",503);}
 }
 export async function POST(request:Request){
- const fail=mutation(request,"block",24);if(fail)return fail;
+ const fail=await mutation(request,"block",24);if(fail)return fail;
  try{
   const user=await getUser();if(!user)return asJson("Entre na conta.",401);
   const b=await request.json() as Record<string,unknown>;
@@ -19,7 +19,7 @@ export async function POST(request:Request){
  }catch{return asJson("Não foi possível bloquear o usuário.",503);}
 }
 export async function DELETE(request:Request){
- const fail=mutation(request,"block",24);if(fail)return fail;
+ const fail=await mutation(request,"block",24);if(fail)return fail;
  try{
   const user=await getUser();if(!user)return asJson("Entre na conta.",401);
   const b=await request.json() as Record<string,unknown>;

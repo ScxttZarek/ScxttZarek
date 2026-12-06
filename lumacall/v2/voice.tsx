@@ -10,9 +10,10 @@ import { Avatar } from "./ui-kit";
 
 type Member = {id:string;name:string;badge:string|null;avatar_data_url:string|null};
 
-function CallContent({members,onLeave,roomError}:{members:Member[];onLeave:()=>void;roomError:string}) {
+function CallContent({members,onLeave,roomError,onConnectionChange}:{members:Member[];onLeave:()=>void;roomError:string;onConnectionChange:(state:ConnectionState)=>void}) {
   const room=useRoomContext();
   const connection=useConnectionState(room);
+  useEffect(()=>{onConnectionChange(connection);},[connection,onConnectionChange]);
   const participants=useParticipants();
   const {localParticipant,isMicrophoneEnabled,isCameraEnabled,isScreenShareEnabled}=useLocalParticipant();
   const videoTracks=useTracks([Track.Source.Camera,Track.Source.ScreenShare],{onlySubscribed:false}).filter(isTrackReference);
@@ -78,7 +79,7 @@ function CallContent({members,onLeave,roomError}:{members:Member[];onLeave:()=>v
     if(document.fullscreenElement===viewerRef.current)void document.exitFullscreen().catch(()=>undefined);
     setExpandedFallback(false);setViewerIdentity(null);
   }
-  function leaveCall(){closeViewer();void room.disconnect();onLeave();}
+  function leaveCall(){closeViewer();onLeave();}
 
   return <section className="lc-call-layout" aria-label="Chamada de voz">
     <header className="lc-call-header">
@@ -167,8 +168,8 @@ function CallContent({members,onLeave,roomError}:{members:Member[];onLeave:()=>v
   </section>;
 }
 
-export function VoiceRoom({token,url,members,onLeave,visible}:{
-  token:string;url:string;members:Member[];onLeave:()=>void;visible:boolean;
+export function VoiceRoom({token,url,members,onLeave,visible,onConnectionChange}:{
+  token:string;url:string;members:Member[];onLeave:()=>void;visible:boolean;onConnectionChange:(state:ConnectionState)=>void;
 }){
   const [roomError,setRoomError]=useState("");
   const leaveNotified=useRef(false);
@@ -182,7 +183,7 @@ export function VoiceRoom({token,url,members,onLeave,visible}:{
     <LiveKitRoom className="lc-call-provider" token={token} serverUrl={url} connect
       audio={false} video={false} options={{adaptiveStream:true,dynacast:true}}
       onDisconnected={notifyLeave} onError={()=>setRoomError("Não foi possível conectar todos os recursos da chamada. Verifique sua conexão e tente novamente.")}>
-      <RoomAudioRenderer/><CallContent members={members} onLeave={notifyLeave} roomError={roomError}/>
+      <RoomAudioRenderer/><CallContent members={members} onLeave={notifyLeave} roomError={roomError} onConnectionChange={onConnectionChange}/>
     </LiveKitRoom>
   </div>;
 }

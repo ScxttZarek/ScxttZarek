@@ -48,7 +48,7 @@ export async function GET(request:Request){
  }catch{return asJson("Não foi possível carregar os canais.",503);}
 }
 export async function POST(request:Request){
- const denied=mutation(request,"channels",18);if(denied)return denied;
+ const denied=await mutation(request,"channels",18);if(denied)return denied;
  try{
   const user=await getUser();if(!user)return asJson("Entre na conta.",401);
   const body=await request.json() as Record<string,unknown>;
@@ -69,7 +69,7 @@ export async function POST(request:Request){
  }catch(e){if(String(e).includes("23505")||String(e).toLowerCase().includes("duplicate"))return asJson("Já existe um canal com esse nome.",409);return asJson("Não foi possível criar o canal.",503);}
 }
 export async function PATCH(request:Request){
- const denied=mutation(request,"channels",30);if(denied)return denied;
+ const denied=await mutation(request,"channels",30);if(denied)return denied;
  try{
   const user=await getUser();if(!user)return asJson("Entre na conta.",401);
   const b=await request.json() as Record<string,unknown>;
@@ -120,7 +120,7 @@ export async function PATCH(request:Request){
  }catch(e){if(String(e).includes("23505"))return asJson("Já existe um canal com esse nome.",409);return asJson("Não foi possível atualizar o canal.",503);}
 }
 export async function DELETE(request:Request){
- const denied=mutation(request,"channels",12);if(denied)return denied;
+ const denied=await mutation(request,"channels",12);if(denied)return denied;
  try{
   const user=await getUser();if(!user)return asJson("Entre na conta.",401);
   const b=await request.json() as Record<string,unknown>;
