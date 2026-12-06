@@ -145,3 +145,36 @@
 .v2-top-actions button:focus-visible,.v2-members-heading>button:focus-visible{outline:2px solid #f0f0f0;outline-offset:2px}
 @media(max-width:650px){.v2-top-actions{gap:4px}.v2-top-actions button{padding:8px;min-width:34px}}
 @media(min-width:651px) and (max-width:1080px){.v2-top-actions button>span{display:none}}
+
+/* LunaCall 4 foundations: consistent focus and pending state. */
+.v2-pending-dot{width:9px;height:9px;flex-shrink:0;border-radius:50%;background:#f0b35a}
+.v2-auth-page button:focus-visible,.v2-app button:focus-visible,.v2-app input:focus-visible,.v2-app textarea:focus-visible{outline:2px solid #a9a3ff;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.v2-app *,.v2-auth-page *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+/* LunaCall — Moonlight: distinct violet/blue identity, calm readable surfaces. */
+.v2-shell,.v2-auth-page,.v2-loading{--v2-bg:#10131d;--v2-rail:#0b0e17;--v2-side:#151927;--v2-raised:#202638;--v2-line:#2a3043;--v2-line-soft:#202638;--v2-text:#f4f5fb;--v2-muted:#a6aec6;--v2-white:#c7c4ff;--v2-hover:#222940;--v2-active:#2e3154}
+.v2-servers-rail{border-color:var(--v2-line);padding-top:21px;gap:13px}
+.v2-server-icon,.v2-add-server{background:#171d2b;border-color:#30384c}
+.v2-server-icon:hover,.v2-server-icon.selected{background:#a9a2ff;border-color:#a9a2ff;color:#13162a}
+.v2-server-icon.selected:before{background:#b8b2ff}
+.v2-sidebar,.v2-server-name,.v2-userbar,.v2-topbar{background:var(--v2-side);border-color:var(--v2-line)}
+.v2-channel.active{border-color:#4c4a78;color:#e6e3ff}
+.v2-channel.active svg{color:#b9b2ff}
+.v2-channel-section{color:#9ca5bc}
+.v2-central,.v2-main,.v2-chat,.v2-members{background:var(--v2-bg);border-color:var(--v2-line)}
+.v2-message:hover{background:#181e2d}
+.v2-composer{border-color:#373d53;background:#1b2030}
+.v2-auth-page{background:radial-gradient(ellipse at 18% 20%,#262248 0%,#10131d 47%,#0b0e17 100%)}
+.v2-auth-panel,.v2-dialog{border-color:#343b53;background:#171c2b;box-shadow:0 22px 80px #05070e80}
+.v2-auth-visual h1{color:#f5f4ff;letter-spacing:-.065em;line-height:1.03}
+.v2-auth-visual p{color:#b7afff}
+.v2-auth-visual span,.v2-auth-panel p,.v2-dialog p{color:#aeb7ce}
+.v2-form input{background:#111625;border-color:#343d55;color:#f4f5fb}
+.v2-form input::placeholder{color:#8690ad}
+.v2-primary{background:#afa7ff;border-color:#afa7ff;color:#141526}
+.v2-primary:hover:not(:disabled){background:#cbc5ff;border-color:#cbc5ff}
+.v2-secondary{background:#20273a;border-color:#3a4560;color:#e7e9f5}
+.v2-text-link{color:#c5beff}
+.v2-brand span{color:#b9b2ff;border-color:#4b4873}
+.v2-shell :is(button,input,textarea):focus-visible,.v2-auth-page :is(button,input):focus-visible{outline:2px solid #b7afff;outline-offset:3px}
+@media(max-width:650px){.v2-auth-panel{border-radius:18px;padding:24px}.v2-auth-page{background:radial-gradient(ellipse at top,#29254c,#10131d 60%)}}

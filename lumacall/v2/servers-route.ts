@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { db } from "./database";
 import { getUser, asJson, verifyOrigin } from "./auth";
-import { allowRequest, requestIp } from "@/lib/rate-limit";
+import { limitRequest } from "@/lib/v2/shared-rate-limit";
 export const runtime="nodejs";
 export async function GET(){
   try{
@@ -12,9 +12,9 @@ export async function GET(){
 }
 export async function POST(request:Request){
   if(!verifyOrigin(request))return asJson("Origem inválida.",403);
-  if(!allowRequest("v2-server:"+requestIp(request.headers),15,60_000))return asJson("Muitas tentativas.",429);
   try{
     const user=await getUser();if(!user)return asJson("Entre na conta.",401);
+    const limited=await limitRequest(request,"v2-server",15,user.id);if(limited)return limited;
     const body=await request.json() as {name?:unknown};
     const name=typeof body.name==="string"?body.name.trim().replace(/\s+/g," "):"";
     if(name.length<3||name.length>45)return asJson("O servidor precisa de 3 a 45 caracteres.");

@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "LumaCall",
-    short_name: "LumaCall",
+    name: "LunaCall",
+    short_name: "LunaCall",
     description: "Chamadas de voz, vídeo, chat e compartilhamento de tela diretamente pelo navegador.",
     start_url: "/",
     scope: "/",

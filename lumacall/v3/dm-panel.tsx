@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowLeft, MessageCircle, Send, X } from "lucide-react";
 import { Avatar } from "../v2/ui-kit";
-import { apiV3, updateError } from "./client";
+import { apiV3, ApiError, updateError } from "./client";
 
 type Thread={id:string;peer_id:string;name:string;avatar_data_url:string|null;last_message:string|null;presence:string};
 type DMMessage={id:string;user_id:string;name:string;avatar_data_url:string|null;content:string;created_at:string;edited_at?:string|null};
@@ -65,13 +65,13 @@ export function DMPanel({userId,initialPeerId,onClose}:{userId:string;initialPee
      setMessages(previous=>mergeDM(previous,result.messages));
      if(!historyInitialized.current){historyInitialized.current=true;setOlderCursor(result.nextCursor);}
     }
-   }catch(e){if(selectedRef.current===id&&requestRef.current===n)setError(updateError(e));}
+   }catch(e){if(selectedRef.current===id&&requestRef.current===n){if(e instanceof ApiError&&(e.status===401||e.status===403)){setMessages([]);setOlderCursor(null);historyInitialized.current=false;}setError(updateError(e));}}
   };
   void update();
   // Background tabs should not continuously poll Neon. The foreground
   // transition explicitly refreshes the selected conversation.
   const refreshVisible=()=>{if(document.visibilityState==="visible")void update();};
-  const interval=window.setInterval(refreshVisible,3500);
+  const interval=window.setInterval(refreshVisible,6500);
   document.addEventListener("visibilitychange",refreshVisible);
   return()=>{clearInterval(interval);document.removeEventListener("visibilitychange",refreshVisible);requestRef.current++;};
  },[selected]);

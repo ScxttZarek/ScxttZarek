@@ -22,11 +22,13 @@ export async function verifySecret(secret:string,stored:string) {
   const saved=Buffer.from(encoded,"hex");
   return saved.length===provided.length && timingSafeEqual(saved,provided);
 }
-export async function setSession(userId:string) {
+export async function setSession(userId:string,expectedSecretHash?:string) {
   const token=randomBytes(32).toString("base64url");
   const hash=createHash("sha256").update(token).digest("hex");
-  await db("INSERT INTO v2_sessions (token_hash,user_id,expires_at) VALUES ($1,$2,now()+interval '30 days')",[hash,userId]);
+  const rows=await db("WITH expired AS (DELETE FROM v2_sessions WHERE user_id=$2 AND expires_at<=now()) INSERT INTO v2_sessions (token_hash,user_id,expires_at) SELECT $1,id,now()+interval '30 days' FROM v2_users WHERE id=$2 AND ($3::text IS NULL OR secret_hash=$3) RETURNING user_id",[hash,userId,expectedSecretHash??null]);
+  if(!rows.length)return false;
   (await cookies()).set(COOKIE_NAME,token,{httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"lax",path:"/",maxAge:60*60*24*30});
+  return true;
 }
 export async function clearSession() {
   const store=await cookies();const token=store.get(COOKIE_NAME)?.value;

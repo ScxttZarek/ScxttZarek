@@ -1,5 +1,6 @@
 import { db } from "./database";
 import { getUser, normalizedName, asJson, verifyOrigin } from "./auth";
+import { limitRequest } from "@/lib/v2/shared-rate-limit";
 export const runtime="nodejs";
 
 // Validate the entire PATCH first, then apply all user-facing changes in a
@@ -8,6 +9,7 @@ export async function PATCH(request:Request){
  if(!verifyOrigin(request))return asJson("Origem inválida.",403);
  try{
   const user=await getUser();if(!user)return asJson("Entre na sua conta.",401);
+  const limited=await limitRequest(request,"profile",12,user.id);if(limited)return limited;
   const body=await request.json() as Record<string,unknown>;
   if(!body||typeof body!=="object"||Array.isArray(body))return asJson("Dados inválidos.");
   const assignments:string[]=[];

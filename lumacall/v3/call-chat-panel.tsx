@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { MessageCircle, Send, X } from "lucide-react";
 import { Avatar } from "../v2/ui-kit";
-import { apiV3,updateError,type ChatMessage } from "./client";
+import { apiV3,ApiError,updateError,type ChatMessage } from "./client";
 
 type CallPage={messages:ChatMessage[];nextCursor:string|null};
 function mergeCall(previous:ChatMessage[],incoming:ChatMessage[]):ChatMessage[]{
@@ -43,10 +43,10 @@ export function CallChatPanel({channelId,onClose}:{channelId:string;onClose:()=>
     setMessages(previous=>mergeCall(previous,data.messages));
     if(!initialized.current){initialized.current=true;setOlderCursor(data.nextCursor);}
     setError("");
-   }catch(e){if(live&&currentChannel.current===channelId&&sequence.current===requestNumber)setError(updateError(e));}
+   }catch(e){if(live&&currentChannel.current===channelId&&sequence.current===requestNumber){if(e instanceof ApiError&&(e.status===401||e.status===403)){setMessages([]);setOlderCursor(null);initialized.current=false;}setError(updateError(e));}}
   };
   void update();
-  const timer=window.setInterval(()=>void update(),3500);
+  const timer=window.setInterval(()=>void update(),6500);
   const onVisible=()=>{if(document.visibilityState==="visible")void update();};
   document.addEventListener("visibilitychange",onVisible);
   return()=>{live=false;sequence.current++;window.clearInterval(timer);document.removeEventListener("visibilitychange",onVisible);};

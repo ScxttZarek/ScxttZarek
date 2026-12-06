@@ -15,5 +15,5 @@ export function Badge({badge}:{badge?:string|null}){
   return badge&&badgeNames[badge]?<span className={"v2-badge v2-badge-"+badge}>{badgeNames[badge]}</span>:null;
 }
 export function Brand(){
-  return <div className="v2-brand"><img src="/icons/lumacall-obsidian-mark.svg" alt="" width="33" height="33"/><strong>LumaCall</strong><span>3.0</span></div>;
+  return <div className="v2-brand"><img src="/icons/lumacall-obsidian-mark.svg" alt="" width="33" height="33"/><strong>LunaCall</strong><span>4.0</span></div>;
 }

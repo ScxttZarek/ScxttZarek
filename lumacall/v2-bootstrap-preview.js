@@ -1,6 +1,7 @@
 const fs=require("fs"),path=require("path");
 const copies=[
 ["v2/database.ts","lib/v2/database.ts"],
+["v2/shared-rate-limit.ts","lib/v2/shared-rate-limit.ts"],
 ["v3/client.ts","components/v3/client.ts"],
 ["v3/community-panel.tsx","components/v3/community-panel.tsx"],
 ["v3/dm-panel.tsx","components/v3/dm-panel.tsx"],
@@ -44,5 +45,5 @@ for(const [source,dest] of copies){
   fs.mkdirSync(path.dirname(dest),{recursive:true});
   fs.writeFileSync(dest,code);
 }
-fs.writeFileSync("app/nova/page.tsx",'import "./v2.css";\nimport "./call-stage.css";\nimport "./community.css";\nimport { NovaApp } from "@/components/v2/nova-app";\nexport const metadata={title:"LumaCall 2.0 — Nova interface"};\nexport default function Page(){return <NovaApp/>;}\n');
+fs.writeFileSync("app/nova/page.tsx",'import "./v2.css";\nimport "./call-stage.css";\nimport "./community.css";\nimport { NovaApp } from "@/components/v2/nova-app";\nexport const metadata={title:"LunaCall 4.0 — Nova interface"};\nexport default function Page(){return <NovaApp/>;}\n');
 console.log("LUMACALL_V2_BOOTSTRAP=installed; route=/nova; main-unchanged");

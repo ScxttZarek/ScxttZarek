@@ -3,12 +3,13 @@ import { Avatar, Badge, Brand, badgeNames } from "./ui-kit";
 import { ServerRail, MembersPanel, AppTopbar } from "./shell-parts";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { Hash, Headphones, Plus, Settings2, LogOut, UserRound, Camera, Check, Copy, Send, Users, ArrowRight, ShieldCheck, X, Mic, PhoneOff, Menu, ChevronDown, Server as ServerIcon, ImagePlus } from "lucide-react";
+import { ConnectionState } from "livekit-client";
 import { VoiceRoom } from "./voice";
 import { InstallLumaCall } from "./install-app";
 import { CommunityPanel } from "../v3/community-panel";
 import { DMPanel } from "../v3/dm-panel";
 import { CallChatPanel } from "../v3/call-chat-panel";
-import { apiV3, updateError, type Channel, type Category, type Reaction } from "../v3/client";
+import { apiV3, ApiError, updateError, type Channel, type Category, type Reaction } from "../v3/client";
 import { Edit3, Trash2, SmilePlus, Lock, MessageCircle } from "lucide-react";
 
 type User={id:string;name:string;name_key:string;avatar_data_url:string|null;badge:string|null;bio:string;presence:string};
@@ -51,6 +52,7 @@ export function NovaApp(){
   const [draft,setDraft]=useState("");
   const [busy,setBusy]=useState(false);
   const [voice,setVoice]=useState<Voice|null>(null);
+  const [voiceConnection,setVoiceConnection]=useState<ConnectionState>(ConnectionState.Disconnected);
   const [sidebarOpen,setSidebarOpen]=useState(false);
   const [lastCopied,setLastCopied]=useState(false);
   const [channels,setChannels]=useState<Channel[]>([]);
@@ -81,6 +83,8 @@ export function NovaApp(){
   const activeServerRef=useRef<string|null>(null);
   const activeChannelRef=useRef<string|null>(null);
   const contentRequestRef=useRef(0);
+  const memberRefreshRef=useRef(0);
+  const pollBusyRef=useRef(false);
   // Guard asynchronous token responses against navigation to another room.
   const voiceJoinRequestRef=useRef(0);
   const activeVoiceChannelRef=useRef<string|null>(null);
@@ -108,15 +112,15 @@ export function NovaApp(){
       setVoice(current=>current?.serverId===serverId&&!data.channels.some(c=>c.id===current.channelId&&c.kind==="voice")?null:current);
     }catch(e){if(activeServerRef.current===serverId)setError(updateError(e));}
   }
-  async function loadContent(serverId:string,channelId:string){
+  async function loadContent(serverId:string,channelId:string,refreshMembers=true){
     const requestId=++contentRequestRef.current;
     try{
       const [membersData,chatData]=await Promise.all([
-        api<{members:Member[]}>("/api/v2/members?serverId="+encodeURIComponent(serverId)),
+        refreshMembers?api<{members:Member[]}>("/api/v2/members?serverId="+encodeURIComponent(serverId)):Promise.resolve(null),
         apiV3<ChatPage>("/api/v3/messages?channelId="+encodeURIComponent(channelId))
       ]);
       if(activeServerRef.current!==serverId||activeChannelRef.current!==channelId||requestId!==contentRequestRef.current)return;
-      setMembers(membersData.members);
+      if(membersData){setMembers(membersData.members);memberRefreshRef.current=Date.now();}
       setMessages(previous=>mergeChatMessages(previous,chatData.messages));
       const freshIds=new Set(chatData.messages.map(m=>m.id));
       setReactions(previous=>[...previous.filter(r=>!freshIds.has(r.message_id)),...chatData.reactions]);
@@ -124,7 +128,7 @@ export function NovaApp(){
        historyInitializedRef.current=true;setOlderCursor(chatData.nextCursor);
       }
     }catch(e){
-      if(activeServerRef.current===serverId&&activeChannelRef.current===channelId&&requestId===contentRequestRef.current)setError(updateError(e));
+      if(activeServerRef.current===serverId&&activeChannelRef.current===channelId&&requestId===contentRequestRef.current){if(e instanceof ApiError&&(e.status===401||e.status===403)){setMessages([]);setReactions([]);setOlderCursor(null);historyInitializedRef.current=false;void loadChannels(serverId);}setError(updateError(e));}
     }
   }
   useEffect(()=>{
@@ -149,8 +153,8 @@ export function NovaApp(){
     void loadContent(selected,textChannelId);
     // Do not poll the database while the application tab is hidden. Catch up
     // immediately on return, including members and missed message changes.
-    const refreshVisible=()=>{if(document.visibilityState==="visible")void loadContent(selected,textChannelId);};
-    const timer=window.setInterval(refreshVisible,4500);
+    const refreshVisible=()=>{if(document.visibilityState==="visible"&&!pollBusyRef.current){pollBusyRef.current=true;void loadContent(selected,textChannelId,Date.now()-memberRefreshRef.current>=24_000).finally(()=>{pollBusyRef.current=false;});}};
+    const timer=window.setInterval(refreshVisible,8000);
     document.addEventListener("visibilitychange",refreshVisible);
     return()=>{window.clearInterval(timer);document.removeEventListener("visibilitychange",refreshVisible);contentRequestRef.current++;};
   },[selected,textChannelId]);
@@ -216,6 +220,7 @@ export function NovaApp(){
       const out=await api<{token:string;serverUrl:string;serverId:string}>("/api/v3/voice","POST",{channelId});
       if(requestId!==voiceJoinRequestRef.current||activeServerRef.current!==serverId||activeVoiceChannelRef.current!==channelId)return;
       if(out.serverId!==serverId)throw Error("A sala mudou durante a conexão. Tente novamente.");
+      setVoiceConnection(ConnectionState.Connecting);
       setVoice({serverId,channelId,token:out.token,serverUrl:out.serverUrl});
       setView("voice");
     }catch(ex){if(requestId===voiceJoinRequestRef.current)setError((ex as Error).message);}
@@ -259,7 +264,7 @@ export function NovaApp(){
     catch(e){setError(updateError(e));}
   }
   async function changeSecret(e:FormEvent){
-    e.preventDefault();if(!currentSecret||nextSecret.length<8)return;
+    e.preventDefault();if(!currentSecret||nextSecret.length<12)return;
     setBusy(true);setError("");setProfileNotice("");
     try{await apiV3("/api/v3/security","POST",{action:"change-secret",current:currentSecret,next:nextSecret});setProfileNotice("Código secreto alterado. Outras sessões foram encerradas.");setCurrentSecret("");setNextSecret("");}
     catch(e){setError(updateError(e));}finally{setBusy(false);}
@@ -301,8 +306,8 @@ export function NovaApp(){
   }
   async function copyInvite(){if(!selectedServer)return;try{await navigator.clipboard.writeText(selectedServer.invite_code);setLastCopied(true);window.setTimeout(()=>setLastCopied(false),1700);}catch{setError("Não foi possível copiar. O código é "+selectedServer.invite_code)}}
   if(loading)return <div className="v2-loading"><Brand/><p>Carregando a nova versão...</p></div>;
-  if(setupError)return <main className="v2-auth-page"><section className="v2-auth-panel"><Brand/><h1>Nova versão em preparação</h1><p>Para salvar nomes exclusivos, fotos e servidores, o banco de dados precisa ser conectado. A versão atual do LumaCall continua funcionando normalmente.</p><a href="/" className="v2-primary v2-full">Voltar ao LumaCall</a></section></main>;
-  if(!user)return <main className="v2-auth-page"><div className="v2-auth-visual"><div className="v2-auth-logo"><img src="/icons/lumacall-obsidian-mark.svg" width="76" height="76" alt=""/></div><p>SEU ESPAÇO, SUAS CONVERSAS.</p><h1>Entre. Converse.<br/>Fique à vontade.</h1><span>AllBlack • servidores privados • até 6 pessoas</span></div><section className="v2-auth-panel"><Brand/><h2>{authMode==="register"?"Criar sua conta":"Entrar na sua conta"}</h2><p>{authMode==="register"?"Escolha um nome único e um código secreto. É só isso.":"Use o mesmo nome e o código secreto cadastrado."}</p><form onSubmit={submitAuth} className="v2-form"><label>Nome de usuário<input required minLength={3} maxLength={24} value={name} onChange={e=>setName(e.target.value)} placeholder="Seu nome"/></label><label>Código secreto<input required type="password" minLength={authMode==="register"?8:4} maxLength={200} autoComplete={authMode==="register"?"new-password":"current-password"} value={secret} onChange={e=>setSecret(e.target.value)} placeholder={authMode==="register"?"Mínimo de 8 caracteres":"Seu código secreto"}/></label>{error&&<div className="v2-error" role="alert">{error}</div>}<button className="v2-primary" disabled={busy} type="submit">{busy?"Aguarde...":authMode==="register"?"Criar conta":"Entrar"}<ArrowRight size={16}/></button></form><button className="v2-text-link" type="button" onClick={()=>{setAuthMode(authMode==="register"?"login":"register");setError("");}}>{authMode==="register"?"Já tem conta? Entrar":"Não tem conta? Criar uma"}</button><small>Guarde seu código secreto. Ainda não há recuperação automática sem email.</small><div className="v2-install-auth"><InstallLumaCall/></div></section></main>;
+  if(setupError)return <main className="v2-auth-page"><section className="v2-auth-panel"><Brand/><h1>Nova versão em preparação</h1><p>Para salvar nomes exclusivos, fotos e servidores, o banco de dados precisa ser conectado. A versão atual do LunaCall continua funcionando normalmente.</p><a href="/" className="v2-primary v2-full">Voltar ao LunaCall</a></section></main>;
+  if(!user)return <main className="v2-auth-page"><div className="v2-auth-visual"><div className="v2-auth-logo"><img src="/icons/lumacall-obsidian-mark.svg" width="76" height="76" alt=""/></div><p>SEU PONTO DE ENCONTRO</p><h1>A noite é nossa.<br/>A conversa também.</h1><span>Servidores privados, chamadas e boas conversas.</span></div><section className="v2-auth-panel"><Brand/><h2>{authMode==="register"?"Criar sua conta":"Entrar na sua conta"}</h2><p>{authMode==="register"?"Crie seu nome e código de acesso para começar.":"Use o mesmo nome e o código secreto cadastrado."}</p><form onSubmit={submitAuth} className="v2-form"><label>Nome de usuário<input required minLength={3} maxLength={24} value={name} onChange={e=>setName(e.target.value)} placeholder="Seu nome"/></label><label>Código secreto<input required type="password" minLength={authMode==="register"?12:4} maxLength={200} autoComplete={authMode==="register"?"new-password":"current-password"} value={secret} onChange={e=>setSecret(e.target.value)} placeholder={authMode==="register"?"Mínimo de 12 caracteres":"Seu código secreto"}/></label>{error&&<div className="v2-error" role="alert">{error}</div>}<button className="v2-primary" disabled={busy} type="submit">{busy?"Aguarde...":authMode==="register"?"Criar conta":"Entrar"}<ArrowRight size={16}/></button></form><button className="v2-text-link" type="button" onClick={()=>{setAuthMode(authMode==="register"?"login":"register");setError("");}}>{authMode==="register"?"Já tem conta? Entrar":"Não tem conta? Criar uma"}</button><small>Guarde seu código secreto. Ainda não há recuperação automática sem email.</small><div className="v2-install-auth"><InstallLumaCall/></div></section></main>;
   return <div className="v2-shell">
     <ServerRail servers={servers} selected={selected} onSelect={chooseServer} onCreate={()=>{setError("");setModal("create")}} onJoin={()=>{setError("");setModal("join")}}/>
     {sidebarOpen&&<button className="v2-mobile-backdrop" type="button" aria-label="Fechar lista de canais" onClick={()=>setSidebarOpen(false)}/>}
@@ -317,7 +322,7 @@ export function NovaApp(){
           {channels.length===0&&<p className="v3-channel-list-empty">Carregando canais…</p>}
         </>:<div className="v2-sidebar-empty"><ServerIcon size={26}/><p>Crie seu primeiro servidor ou entre pelo código de convite.</p></div>}
       </div>
-      {voice&&<div className="v2-voice-mini"><span className="v2-online-dot"/><div><strong>Voz conectada</strong><small>{selectedServer?.name||"Chamada"}</small></div><button type="button" aria-label="Desligar" title="Desligar" onClick={()=>setVoice(null)}><PhoneOff size={17}/></button></div>}
+      {voice&&<div className="v2-voice-mini"><span className={voiceConnection===ConnectionState.Connected?"v2-online-dot":"v2-pending-dot"}/><div><strong>{voiceConnection===ConnectionState.Connected?"Voz conectada":voiceConnection===ConnectionState.Reconnecting||voiceConnection===ConnectionState.SignalReconnecting?"Reconectando…":voiceConnection===ConnectionState.Disconnected?"Desconectado":"Conectando…"}</strong><small>{selectedServer?.name||"Chamada"}</small></div><button type="button" aria-label="Desligar" title="Desligar" onClick={()=>setVoice(null)}><PhoneOff size={17}/></button></div>}
       <div className="v2-userbar"><Avatar name={user.name} src={user.avatar_data_url} badge={user.badge} size={39}/>
         <div><strong>{user.name}</strong><small>{user.presence==="dnd"?"Não perturbe":user.presence==="idle"?"Ausente":user.presence==="invisible"?"Invisível":user.badge?badgeNames[user.badge]||"Perfil":"Disponível"}</small></div>
         <button type="button" aria-label="Mensagens privadas" title="Mensagens privadas" onClick={()=>openDM(null)}><MessageCircle size={18}/></button>
@@ -326,12 +331,12 @@ export function NovaApp(){
     </aside>
     <div className="v2-main">
       <AppTopbar view={view} channelName={view==="text"?(selectedTextChannel?.name||"geral"):(selectedVoiceChannel?.name||"Voz")}
-        serverName={selectedServer?.name||"Bem-vindo ao LumaCall"} hasServer={Boolean(selectedServer)} sidebarOpen={sidebarOpen}
+        serverName={selectedServer?.name||"Bem-vindo ao LunaCall"} hasServer={Boolean(selectedServer)} sidebarOpen={sidebarOpen}
         lastCopied={lastCopied} callActive={Boolean(voice&&voice.serverId===selected&&voice.channelId===voiceChannelId)}
         onToggleSidebar={()=>setSidebarOpen(!sidebarOpen)} onCopyInvite={()=>void copyInvite()} onProfile={openProfile}
         onSettings={()=>openCommunity()} onMembers={()=>openCommunity("members")} onMessages={()=>openDM(null)} onToggleCallChat={()=>setCallChatOpen(v=>!v)}/>
       {error&&<div className="v2-banner" role="alert">{error}<button type="button" onClick={()=>setError("")}><X size={16}/></button></div>}
-      {!selectedServer?<div className="v2-first-server"><div className="v2-first-icon"><ServerIcon size={37}/></div><h1>Um lugar só seu.</h1><p>Crie um servidor para conversar por texto, áudio ou vídeo com até seis pessoas.</p><button type="button" className="v2-primary" onClick={()=>setModal("create")}><Plus size={18}/> Criar servidor</button><button type="button" className="v2-secondary" onClick={()=>setModal("join")}>Entrar com convite</button></div>:
+      {!selectedServer?<div className="v2-first-server"><div className="v2-first-icon"><ServerIcon size={37}/></div><h1>Seu primeiro espaço.</h1><p>Crie um servidor ou entre no de um amigo. Texto, voz e vídeo em um só lugar.</p><button type="button" className="v2-primary" onClick={()=>setModal("create")}><Plus size={18}/> Criar servidor</button><button type="button" className="v2-secondary" onClick={()=>setModal("join")}>Entrar com convite</button></div>:
       <div className="v2-main-layout">
         <div className="v2-central">
           <section className={view==="text"?"v2-chat":"v2-chat v2-is-hidden"}>
@@ -372,7 +377,7 @@ export function NovaApp(){
             </div>
             <form className="v2-composer" onSubmit={send}><textarea aria-label={"Mensagem no canal "+(selectedTextChannel?.name||"geral")} maxLength={2000} placeholder={"Conversar em #"+(selectedTextChannel?.name||"geral")} rows={2} value={draft} onChange={e=>setDraft(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();e.currentTarget.form?.requestSubmit()}}}/><button type="submit" title="Enviar" aria-label="Enviar" disabled={!draft.trim()||busy||!textChannelId}><Send size={19}/></button></form>
           </section>
-          {voice&&voice.serverId===selected&&voice.channelId===voiceChannelId&&<VoiceRoom token={voice.token} url={voice.serverUrl} members={members} onLeave={()=>{setVoice(current=>current?.token===voice.token?null:current);setCallChatOpen(false)}} visible={view==="voice"}/>}
+          {voice&&voice.serverId===selected&&voice.channelId===voiceChannelId&&<VoiceRoom token={voice.token} url={voice.serverUrl} members={members} onConnectionChange={setVoiceConnection} onLeave={()=>{setVoice(current=>current?.token===voice.token?null:current);setCallChatOpen(false)}} visible={view==="voice"}/>}
           {view==="voice"&&voice&&voice.serverId===selected&&voice.channelId===voiceChannelId&&callChatOpen&&<CallChatPanel channelId={voice.channelId} onClose={()=>setCallChatOpen(false)}/>}
 
           {view==="voice"&&(!voice||voice.channelId!==voiceChannelId)&&<div className="v2-join-voice">
@@ -400,8 +405,8 @@ export function NovaApp(){
 <form className="v2-form v3-profile-fields" onSubmit={changeSecret} style={{marginTop:20,paddingTop:16,borderTop:"1px solid #333"}}>
   <strong>Segurança da conta</strong>
   <label>Código secreto atual<input type="password" required autoComplete="current-password" value={currentSecret} onChange={e=>setCurrentSecret(e.target.value)}/></label>
-  <label>Novo código secreto<input type="password" required autoComplete="new-password" minLength={8} value={nextSecret} onChange={e=>setNextSecret(e.target.value)} placeholder="Mínimo de 8 caracteres"/></label>
-  <button type="submit" disabled={busy||!currentSecret||nextSecret.length<8} className="v2-secondary">Alterar código e encerrar outras sessões</button>
+  <label>Novo código secreto<input type="password" required autoComplete="new-password" minLength={12} value={nextSecret} onChange={e=>setNextSecret(e.target.value)} placeholder="Mínimo de 12 caracteres"/></label>
+  <button type="submit" disabled={busy||!currentSecret||nextSecret.length<12} className="v2-secondary">Alterar código e encerrar outras sessões</button>
   {profileNotice&&<p role="status" style={{color:"#bde6c8",fontSize:11}}>{profileNotice}</p>}
 </form><button type="button" className="v2-logout" onClick={()=>void logout()}><LogOut size={16}/> Sair da conta</button></>}{error&&<p className="v2-error" role="alert">{error}</p>}</section></div>}
   </div>;

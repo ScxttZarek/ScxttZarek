@@ -32,10 +32,10 @@ test("moderation removes kicked or banned live participants and warns if removal
 });
 test("new registrations require longer secrets, existing accounts remain compatible",()=>{
  const auth=code("v2/auth-route.ts");
- assert.match(auth,/body\.action==="register"[\s\S]*secret\.length<8/);
+ assert.match(auth,/body\.action==="register"[\s\S]*secret\.length<12/);
  assert.match(auth,/body\.action==="login"/);
  const app=code("v2/nova-app.tsx");
- assert.match(app,/authMode==="register"\?8:4/);
+ assert.match(app,/authMode==="register"\?12:4/);
 });
 test("profile updates validate everything before the atomic SQL UPDATE",()=>{
  const route=code("v2/profile-route.ts");

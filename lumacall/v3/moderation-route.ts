@@ -9,7 +9,7 @@ async function disconnectFromServerCalls(serverId:string,userId:string){
  const channels=await db<{id:string}>(
   "SELECT id FROM v3_channels WHERE server_id=$1 AND kind='voice'",[serverId]
  );
- const rooms=["v2-"+serverId,...channels.map(c=>"v3-"+c.id)];
+ const rooms=[(process.env.VERCEL_ENV==="preview"?"v2-preview-":"v2-")+serverId,...channels.map(c=>(process.env.VERCEL_ENV==="preview"?"v3-preview-":"v3-")+c.id)];
  if(!rooms.length)return {disconnected:true,failedRooms:0};
  const client=getRoomService();
  const active=await client.listRooms(rooms);
@@ -37,7 +37,7 @@ export async function GET(request:Request){
  }catch{return asJson("Não foi possível carregar moderação.",503);}
 }
 export async function POST(request:Request){
- const fail=mutation(request,"moderation",20);if(fail)return fail;
+ const fail=await mutation(request,"moderation",20);if(fail)return fail;
  try{
   const user=await getUser();if(!user)return asJson("Entre na conta.",401);
   const b=await request.json() as Record<string,unknown>;

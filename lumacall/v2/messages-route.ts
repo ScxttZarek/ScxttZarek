@@ -1,6 +1,6 @@
 import { db } from "./database";
 import { getUser,asJson,verifyOrigin } from "./auth";
-import { allowRequest,requestIp } from "@/lib/rate-limit";
+import { limitRequest } from "@/lib/v2/shared-rate-limit";
 export const runtime="nodejs";
 export async function GET(request:Request){
   try{
@@ -13,9 +13,9 @@ export async function GET(request:Request){
 }
 export async function POST(request:Request){
   if(!verifyOrigin(request))return asJson("Origem inválida.",403);
-  if(!allowRequest("v2-msg:"+requestIp(request.headers),50,60_000))return asJson("Envie mensagens com menos frequência.",429);
   try{
     const user=await getUser();if(!user)return asJson("Entre na conta.",401);
+    const limited=await limitRequest(request,"v2-msg",50,user.id);if(limited)return limited;
     const b=await request.json() as {serverId?:unknown;content?:unknown};
     if(typeof b.serverId!=="string"||!/^[a-f\d-]{36}$/i.test(b.serverId)||typeof b.content!=="string")return asJson("Mensagem inválida.");
     const content=b.content.trim();
