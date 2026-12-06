@@ -56,3 +56,17 @@ test("voice status derives from actual room state; joining is not connected",()=
  assert.match(app,/setVoiceConnection\(ConnectionState.Connecting\)/);
  assert.match(app,/voiceConnection===ConnectionState.Connected\?"Voz conectada"/);
 });
+test("preview voice tokens and moderation are isolated from production room names",()=>{
+ for(const p of ["voice-route.ts","channels-route.ts","roles-route.ts","moderation-route.ts"]){
+  assert.match(code("v3/"+p),/VERCEL_ENV==="preview"\?"v3-preview-":"v3-"/);
+ }
+ assert.match(code("v3/voice-route.ts"),/canPublishData:false/);
+});
+test("channel and category changes recheck authorization in the SQL that writes",()=>{
+ for(const p of ["channels-route.ts","categories-route.ts"]){
+  const s=code("v3/"+p);
+  assert.match(s,/INSERT INTO v3_.*SELECT .*v3_user_permission/);
+  assert.match(s,/UPDATE v3_.*v3_user_permission/);
+  assert.match(s,/v3_user_permission\(server_id/);
+ }
+});

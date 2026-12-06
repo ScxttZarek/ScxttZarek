@@ -12,7 +12,7 @@ export async function POST(request:Request){
   if(!rows[0])return asJson("Sem acesso a este canal de voz.",403);
   const key=process.env.LIVEKIT_API_KEY,secret=process.env.LIVEKIT_API_SECRET;
   if(!key||!secret)return asJson("Chamada indisponível.",503);
-  const roomName="v3-"+b.channelId;
+  const roomName=(process.env.VERCEL_ENV==="preview"?"v3-preview-":"v3-")+b.channelId;
   try{await getRoomService().createRoom({name:roomName,maxParticipants:6,emptyTimeout:120});}
   catch(e){const existing=await getRoomService().listRooms([roomName]);if(!existing.length)throw e;}
   // Creating or finding the LiveKit room may take time; authorization can be
@@ -24,7 +24,7 @@ export async function POST(request:Request){
   if(!stillAllowed[0]||stillAllowed[0].server_id!==rows[0].server_id)
    return asJson("Seu acesso a este canal mudou. Entre novamente.",403);
   const token=new AccessToken(key,secret,{identity:user.id,name:user.name,ttl:"10m",metadata:JSON.stringify({badge:user.badge})});
-  token.addGrant({roomJoin:true,room:roomName,canPublish:true,canSubscribe:true,canPublishData:true});
+  token.addGrant({roomJoin:true,room:roomName,canPublish:true,canSubscribe:true,canPublishData:false});
   return json({token:await token.toJwt(),serverUrl:getLiveKitWsUrl(),serverId:rows[0].server_id});
  }catch{return asJson("Não foi possível entrar neste canal de voz.",503);}
 }

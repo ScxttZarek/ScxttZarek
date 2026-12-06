@@ -5,7 +5,7 @@ export const runtime="nodejs";
 // We check the *current* effective permission, not merely role membership,
 // because a user may retain access through a different authorized role.
 async function removeUnauthorizedVoiceParticipants(channelId:string,serverId:string,roleId:string){
- const roomName="v3-"+channelId,client=getRoomService();
+ const roomName=(process.env.VERCEL_ENV==="preview"?"v3-preview-":"v3-")+channelId,client=getRoomService();
  const active=await client.listRooms([roomName]);
  if(!active.some(room=>room.name===roomName))return {disconnected:true,removedParticipants:0,failedRemovals:0};
  const participants=await client.listParticipants(roomName);
@@ -64,7 +64,8 @@ export async function POST(request:Request){
    if(!category.length)return asJson("Categoria não pertence a este servidor.",400);
   }
   const position=(await db<{next:number}>("SELECT coalesce(max(position)+1,0)::int AS next FROM v3_channels WHERE server_id=$1 AND kind=$2 AND archived_at IS NULL",[body.serverId,kind]))[0]?.next||0;
-  const result=await db("INSERT INTO v3_channels(server_id,name,kind,position,is_private,category_id) VALUES($1,$2,$3,$4,$5,$6) RETURNING id,name,kind,position,is_private,category_id",[body.serverId,name,kind,position,body.isPrivate===true,body.categoryId===undefined?null:body.categoryId]);
+  const result=await db("INSERT INTO v3_channels(server_id,name,kind,position,is_private,category_id) SELECT $1::uuid,$2,$3,$4,$5,$6::uuid WHERE v3_user_permission($1::uuid,$7::uuid,'channels') AND (SELECT count(*) FROM v3_channels WHERE server_id=$1 AND archived_at IS NULL)<60 RETURNING id,name,kind,position,is_private,category_id",[body.serverId,name,kind,position,body.isPrivate===true,body.categoryId===undefined?null:body.categoryId,user.id]);
+  if(!result[0])return asJson("Sem permissão ou limite de canais atingido.",403);
   return json({channel:result[0]});
  }catch(e){if(String(e).includes("23505")||String(e).toLowerCase().includes("duplicate"))return asJson("Já existe um canal com esse nome.",409);return asJson("Não foi possível criar o canal.",503);}
 }
@@ -81,8 +82,8 @@ export async function PATCH(request:Request){
    if(!isUuid(b.roleId)||typeof b.enabled!=="boolean")return asJson("Permissão inválida.");
    const role=await db("SELECT 1 FROM v3_roles WHERE id=$1 AND server_id=$2",[b.roleId,c.server_id]);
    if(!role.length)return asJson("Cargo não pertence a este servidor.",400);
-   if(b.enabled)await db("INSERT INTO v3_channel_grants(channel_id,role_id) VALUES($1,$2) ON CONFLICT DO NOTHING",[b.channelId,b.roleId]);
-   else await db("DELETE FROM v3_channel_grants WHERE channel_id=$1 AND role_id=$2",[b.channelId,b.roleId]);
+   if(b.enabled)await db("INSERT INTO v3_channel_grants(channel_id,role_id) SELECT c.id,r.id FROM v3_channels c JOIN v3_roles r ON r.server_id=c.server_id WHERE c.id=$1 AND r.id=$2 AND c.archived_at IS NULL AND v3_user_permission(c.server_id,$3::uuid,'channels') ON CONFLICT DO NOTHING",[b.channelId,b.roleId,user.id]);
+   else await db("DELETE FROM v3_channel_grants WHERE channel_id=$1 AND role_id=$2 AND EXISTS(SELECT 1 FROM v3_channels c WHERE c.id=$1 AND c.archived_at IS NULL AND v3_user_permission(c.server_id,$3::uuid,'channels'))",[b.channelId,b.roleId,user.id]);
    if(c.kind==="voice"&&!b.enabled){
     // The grant change already committed. A LiveKit failure must be visible
     // to moderators, not silently misrepresented as an immediate revocation.
@@ -114,7 +115,7 @@ export async function PATCH(request:Request){
   const position=Number.isInteger(b.position)&&Number(b.position)>=0&&Number(b.position)<1000?Number(b.position):null;
   // Repeat the irreversible privacy rule inside the UPDATE itself. A second
   // admin can privatize the channel after the first SELECT above.
-  const updated=await db("UPDATE v3_channels SET name=$1,is_private=coalesce($2,is_private),position=coalesce($3,position),category_id=$5 WHERE id=$4 AND archived_at IS NULL AND (NOT is_private OR coalesce($2::boolean,true)) RETURNING id,name,kind,position,is_private,category_id",[name,typeof b.isPrivate==="boolean"?b.isPrivate:null,position,b.channelId,nextCategory]);
+  const updated=await db("UPDATE v3_channels SET name=$1,is_private=coalesce($2,is_private),position=coalesce($3,position),category_id=$5 WHERE id=$4 AND archived_at IS NULL AND (NOT is_private OR coalesce($2::boolean,true)) AND v3_user_permission(server_id,$6::uuid,'channels') RETURNING id,name,kind,position,is_private,category_id",[name,typeof b.isPrivate==="boolean"?b.isPrivate:null,position,b.channelId,nextCategory,user.id]);
   if(!updated[0])return asJson("O canal foi arquivado ou tornou-se privado durante a edição. Atualize os canais.",409);
   return json({channel:updated[0]});
  }catch(e){if(String(e).includes("23505"))return asJson("Já existe um canal com esse nome.",409);return asJson("Não foi possível atualizar o canal.",503);}
@@ -135,15 +136,15 @@ export async function DELETE(request:Request){
   // grants remain intact. Message contents must NEVER be rehomed to #geral.
   // Rename the archived row to release its original name in the unique index.
   const archived=await db(
-   "UPDATE v3_channels SET archived_at=now(),archived_name=name,name='arquivado-'||substr(replace(id::text,'-',''),1,20) WHERE id=$1 AND archived_at IS NULL RETURNING id",
-   [b.channelId]
+   "UPDATE v3_channels SET archived_at=now(),archived_name=name,name='arquivado-'||substr(replace(id::text,'-',''),1,20) WHERE id=$1 AND archived_at IS NULL AND v3_user_permission(server_id,$2::uuid,'channels') AND (SELECT count(*) FROM v3_channels c WHERE c.server_id=v3_channels.server_id AND c.kind=v3_channels.kind AND c.archived_at IS NULL)>1 RETURNING id",
+   [b.channelId,user.id]
   );
   if(!archived.length)return asJson("O canal já foi arquivado.",409);
   if(c.kind==="voice"){
    // Archiving denies new tokens but does not disconnect existing LiveKit
    // participants. Close an active room immediately, without touching chat.
    // Previously issued tokens may still be valid until their short TTL ends.
-   const roomName="v3-"+b.channelId;
+   const roomName=(process.env.VERCEL_ENV==="preview"?"v3-preview-":"v3-")+b.channelId;
    try{
     const client=getRoomService();
     const rooms=await client.listRooms([roomName]);

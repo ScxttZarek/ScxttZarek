@@ -9,7 +9,7 @@ async function disconnectFromServerCalls(serverId:string,userId:string){
  const channels=await db<{id:string}>(
   "SELECT id FROM v3_channels WHERE server_id=$1 AND kind='voice'",[serverId]
  );
- const rooms=["v2-"+serverId,...channels.map(c=>"v3-"+c.id)];
+ const rooms=[(process.env.VERCEL_ENV==="preview"?"v2-preview-":"v2-")+serverId,...channels.map(c=>(process.env.VERCEL_ENV==="preview"?"v3-preview-":"v3-")+c.id)];
  if(!rooms.length)return {disconnected:true,failedRooms:0};
  const client=getRoomService();
  const active=await client.listRooms(rooms);

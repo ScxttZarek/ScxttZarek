@@ -15,7 +15,7 @@ async function reconcileRoleVoicePermissions(serverId:string){
   [serverId]
  );
  if(!channels.length)return {disconnected:true,removedParticipants:0,failedRemovals:0};
- const roomToChannel=new Map(channels.map(c=>["v3-"+c.id,c.id] as const));
+ const roomToChannel=new Map(channels.map(c=>[(process.env.VERCEL_ENV==="preview"?"v3-preview-":"v3-")+c.id,c.id] as const));
  const client=getRoomService();
  const active=await client.listRooms([...roomToChannel.keys()]);
  const activeRooms=active.filter(room=>roomToChannel.has(room.name));
