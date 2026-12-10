@@ -1,6 +1,6 @@
 <div align="center">
 
-<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&amp;height=230&amp;color=0:10141B,55:9A3412,100:F97316&amp;text=OHenrique&amp;fontColor=FFFFFF&amp;fontSize=66&amp;fontAlignY=38&amp;desc=ScxttZarek%20%7C%20Criador%20%26%20Desenvolvimento&amp;descAlignY=63&amp;descSize=18&amp;animation=fadeIn" alt="OHenrique | ScxttZarek">
+<img width="100%" src="assets/banner.svg" alt="OHenrique | ScxttZarek">
 
 [![GitHub](https://img.shields.io/badge/GitHub-ScxttZarek-181717?style=for-the-badge&logo=github)](https://github.com/ScxttZarek?tab=repositories)
 ![Brasil](https://img.shields.io/badge/Brasil-pt--BR-F97316?style=for-the-badge)
@@ -25,8 +25,8 @@ Uma coleção de utilitários para diagnóstico, manutenção e otimização do 
 
 | Projeto | O que faz | Tecnologias |
 | :--- | :--- | :--- |
-| [**OHenrique Optimization | Windows 10**](https://github.com/ScxttZarek/OHenrique-Optimization-Windows-10) | Otimização e manutenção do Windows 10 em PowerShell. | PowerShell |
-| [**OHenrique Optimization | Windows 11**](https://github.com/ScxttZarek/OHenrique-Optimization-Windows-11) | Otimização e manutenção do Windows 11 em PowerShell. | PowerShell |
+| [**OHenrique Optimization — Windows 10**](https://github.com/ScxttZarek/OHenrique-Optimization-Windows-10) | Otimização e manutenção do Windows 10 em PowerShell. | PowerShell |
+| [**OHenrique Optimization — Windows 11**](https://github.com/ScxttZarek/OHenrique-Optimization-Windows-11) | Otimização e manutenção do Windows 11 em PowerShell. | PowerShell |
 | [**OHenrique Diagnostic**](https://github.com/ScxttZarek/OHenrique-Diagnostic) | Diagnóstico de Windows 10 e 11, sem aplicar otimizações automaticamente. | PowerShell |
 
 ### Comunicação e aplicações web
@@ -63,17 +63,17 @@ Uma coleção de utilitários para diagnóstico, manutenção e otimização do 
 
 <div align="center">
 
-<img width="48%" src="https://github-readme-stats.vercel.app/api?username=ScxttZarek&amp;show_icons=true&amp;hide_border=true&amp;bg_color=10141B&amp;title_color=FB923C&amp;text_color=E5E7EB&amp;icon_color=F97316" alt="Estatísticas do GitHub">
-<img width="48%" src="https://streak-stats.demolab.com?user=ScxttZarek&amp;hide_border=true&amp;background=10141B&amp;ring=F97316&amp;fire=FB923C&amp;currStreakLabel=FB923C&amp;sideLabels=E5E7EB&amp;dates=9CA3AF&amp;currStreakNum=FFFFFF&amp;sideNums=FFFFFF" alt="Sequência de contribuições">
+<img width="72%" src="https://streak-stats.demolab.com?user=ScxttZarek&amp;hide_border=true&amp;background=10141B&amp;ring=F97316&amp;fire=FB923C&amp;currStreakLabel=FB923C&amp;sideLabels=E5E7EB&amp;dates=9CA3AF&amp;currStreakNum=FFFFFF&amp;sideNums=FFFFFF" alt="Sequência de contribuições">
 
-<img width="95%" src="https://github-readme-activity-graph.vercel.app/graph?username=ScxttZarek&amp;bg_color=10141B&amp;color=E5E7EB&amp;line=F97316&amp;point=FDBA74&amp;hide_border=true" alt="Gráfico de atividade">
+
+[![Seguidores](https://img.shields.io/github/followers/ScxttZarek?style=for-the-badge&logo=github&label=Seguidores&color=F97316)](https://github.com/ScxttZarek?tab=followers) [![Repositórios](https://img.shields.io/badge/Portf%C3%B3lio-15%20projetos-181717?style=for-the-badge&logo=github)](https://github.com/ScxttZarek?tab=repositories)
 
 </div>
 
 ### Animação de contribuições
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/ScxttZarek/ScxttZarek/profile-art/snake.svg" alt="Animação de contribuições (disponível após a primeira execução do workflow)">
+  <img src="https://raw.githubusercontent.com/ScxttZarek/ScxttZarek/profile-art/snake.svg" alt="Animação de contribuições do GitHub">
 </p>
 
 [Ver execução da animação](https://github.com/ScxttZarek/ScxttZarek/actions/workflows/profile-snake.yml)
