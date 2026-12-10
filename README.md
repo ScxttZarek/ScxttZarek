@@ -70,6 +70,14 @@ Uma coleção de utilitários para diagnóstico, manutenção e otimização do 
 
 </div>
 
+### Animação de contribuições
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/ScxttZarek/ScxttZarek/profile-art/snake.svg" alt="Animação de contribuições (disponível após a primeira execução do workflow)">
+</p>
+
+[Ver execução da animação](https://github.com/ScxttZarek/ScxttZarek/actions/workflows/profile-snake.yml)
+
 ## Contato
 
 - GitHub: [@ScxttZarek](https://github.com/ScxttZarek)
