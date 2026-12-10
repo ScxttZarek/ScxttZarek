@@ -33,8 +33,8 @@ Uma coleção de utilitários para diagnóstico, manutenção e otimização do 
 
 | Projeto | Descrição |
 | :--- | :--- |
-| [**LunaCall**](https://github.com/ScxttZarek/ScxttZarek/tree/main/lumacall) | Projeto de comunicação por voz e chat, com integrações e melhorias de interface. |
-| [**LunaChat**](https://github.com/ScxttZarek/ScxttZarek/tree/main/lunachat) | Aplicação web de chat com estrutura PWA. |
+| [**LunaCall**](https://github.com/ScxttZarek/lunacall) | Projeto de comunicação por voz e chat, com integrações e melhorias de interface. |
+| [**LunaChat**](https://github.com/ScxttZarek/lunachat) | Aplicação web de chat com estrutura PWA. |
 
 | Projeto | O que faz | Tecnologias |
 | :--- | :--- | :--- |
