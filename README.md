@@ -25,9 +25,9 @@ Uma coleção de utilitários para diagnóstico, manutenção e otimização do 
 
 | Projeto | O que faz | Tecnologias |
 | :--- | :--- | :--- |
-| [**ScxttZarek Optimization — Windows 10**](https://github.com/ScxttZarek/OHenrique-Optimization-Windows-10) | Otimização e manutenção do Windows 10 em PowerShell. | PowerShell |
-| [**ScxttZarek Optimization — Windows 11**](https://github.com/ScxttZarek/OHenrique-Optimization-Windows-11) | Otimização e manutenção do Windows 11 em PowerShell. | PowerShell |
-| [**ScxttZarek Diagnostic**](https://github.com/ScxttZarek/OHenrique-Diagnostic) | Diagnóstico de Windows 10 e 11, sem aplicar otimizações automaticamente. | PowerShell |
+| [**ScxttZarek Optimization — Windows 10**](https://github.com/ScxttZarek/ScxttZarek-Optimization-Windows-10) | Otimização e manutenção do Windows 10 em PowerShell. | PowerShell |
+| [**ScxttZarek Optimization — Windows 11**](https://github.com/ScxttZarek/ScxttZarek-Optimization-Windows-11) | Otimização e manutenção do Windows 11 em PowerShell. | PowerShell |
+| [**ScxttZarek Diagnostic**](https://github.com/ScxttZarek/ScxttZarek-Diagnostic) | Diagnóstico de Windows 10 e 11, sem aplicar otimizações automaticamente. | PowerShell |
 
 ### Comunicação e aplicações web
 
