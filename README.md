@@ -7,7 +7,7 @@
 
 ### Olá, eu sou o ScxttZarek! 🦊
 
-Criador de conteúdo e projetos digitais. Gosto de explorar novas tecnologias, desenvolver ferramentas úteis e transformar ideias em projetos reais.
+Desenvolvimento de software, aplicações web e automação. Gosto de explorar novas tecnologias e construir ferramentas úteis.
 
 </div>
 
@@ -78,9 +78,13 @@ Uma coleção de utilitários para diagnóstico, manutenção e otimização do 
 
 [Ver execução da animação](https://github.com/ScxttZarek/ScxttZarek/actions/workflows/profile-snake.yml)
 
-## Contato
+## Redes sociais
 
-- GitHub: [@ScxttZarek](https://github.com/ScxttZarek)
+<p align="center">
+  <a href="https://www.instagram.com/__.ohenrique/"><img src="assets/instagram.svg" width="48" height="48" alt="Instagram"></a>
+  &nbsp;&nbsp;
+  <a href="https://www.youtube.com/@OHenriqueMC"><img src="assets/youtube.svg" width="48" height="48" alt="YouTube"></a>
+</p>
 
 <div align="center">
 
