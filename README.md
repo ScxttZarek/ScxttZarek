@@ -1,11 +1,11 @@
 <div align="center">
 
-<img width="100%" src="assets/banner.svg" alt="OHenrique | ScxttZarek">
+<img width="100%" src="assets/banner.svg" alt="ScxttZarek">
 
 [![GitHub](https://img.shields.io/badge/GitHub-ScxttZarek-181717?style=for-the-badge&logo=github)](https://github.com/ScxttZarek?tab=repositories)
 ![Brasil](https://img.shields.io/badge/Brasil-pt--BR-F97316?style=for-the-badge)
 
-### Olá, eu sou o Henrique! 🦊
+### Olá, eu sou o ScxttZarek! 🦊
 
 Criador de conteúdo e projetos digitais. Gosto de explorar novas tecnologias, desenvolver ferramentas úteis e transformar ideias em projetos reais.
 
@@ -19,15 +19,15 @@ Criador de conteúdo e projetos digitais. Gosto de explorar novas tecnologias, d
 
 ## Em destaque
 
-### OHenrique Tools
+### ScxttZarek Tools
 
 Uma coleção de utilitários para diagnóstico, manutenção e otimização do Windows.
 
 | Projeto | O que faz | Tecnologias |
 | :--- | :--- | :--- |
-| [**OHenrique Optimization — Windows 10**](https://github.com/ScxttZarek/OHenrique-Optimization-Windows-10) | Otimização e manutenção do Windows 10 em PowerShell. | PowerShell |
-| [**OHenrique Optimization — Windows 11**](https://github.com/ScxttZarek/OHenrique-Optimization-Windows-11) | Otimização e manutenção do Windows 11 em PowerShell. | PowerShell |
-| [**OHenrique Diagnostic**](https://github.com/ScxttZarek/OHenrique-Diagnostic) | Diagnóstico de Windows 10 e 11, sem aplicar otimizações automaticamente. | PowerShell |
+| [**ScxttZarek Optimization — Windows 10**](https://github.com/ScxttZarek/OHenrique-Optimization-Windows-10) | Otimização e manutenção do Windows 10 em PowerShell. | PowerShell |
+| [**ScxttZarek Optimization — Windows 11**](https://github.com/ScxttZarek/OHenrique-Optimization-Windows-11) | Otimização e manutenção do Windows 11 em PowerShell. | PowerShell |
+| [**ScxttZarek Diagnostic**](https://github.com/ScxttZarek/OHenrique-Diagnostic) | Diagnóstico de Windows 10 e 11, sem aplicar otimizações automaticamente. | PowerShell |
 
 ### Comunicação e aplicações web
 
@@ -81,7 +81,6 @@ Uma coleção de utilitários para diagnóstico, manutenção e otimização do 
 ## Contato
 
 - GitHub: [@ScxttZarek](https://github.com/ScxttZarek)
-- Nas redes: **@__.OHenrique**
 
 <div align="center">
 
