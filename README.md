@@ -59,6 +59,19 @@ Uma coleção de utilitários para diagnóstico, manutenção e otimização do 
 | [**File Organizer**](https://github.com/ScxttZarek/file-organizer) | Organização de arquivos por extensão com modo de simulação. | Python |
 | [**Web Scraper**](https://github.com/ScxttZarek/web-scraper) | Extração de citações e armazenamento em SQLite. | Python · SQLite |
 
+### Projetos beta · em desenvolvimento
+
+Projetos experimentais de portfólio; podem conter bugs e passar por mudanças. Cada repositório inclui instruções de uso e testes automatizados.
+
+| Projeto | Linguagem | O que faz | Status |
+| :--- | :--- | :--- | :--- |
+| [**Rust Folder Inspector**](https://github.com/ScxttZarek/rust-folder-inspector-beta) | Rust | Inspeção de arquivos e tamanhos de pastas. | Beta · Em desenvolvimento |
+| [**C# Unit Converter**](https://github.com/ScxttZarek/csharp-unit-converter-beta) | C# | Conversor de unidades no terminal. | Beta · Em desenvolvimento |
+| [**C++ Log Analyzer**](https://github.com/ScxttZarek/cpp-log-analyzer-beta) | C++ | Contagem de níveis em arquivos de log. | Beta · Em desenvolvimento |
+| [**Go HTTP Monitor**](https://github.com/ScxttZarek/go-http-monitor-beta) | Go | Verificação de status HTTP e tempo de resposta. | Beta · Em desenvolvimento |
+| [**Kotlin Minecraft Coordinates**](https://github.com/ScxttZarek/kotlin-minecraft-coordinates-beta) | Kotlin | Conversão de coordenadas Overworld e Nether. | Beta · Em desenvolvimento |
+| [**Lua Dice Roller**](https://github.com/ScxttZarek/lua-dice-roller-beta) | Lua | Simulador de dados para RPG. | Beta · Em desenvolvimento |
+
 ## Atividade no GitHub
 
 <div align="center">
@@ -66,7 +79,7 @@ Uma coleção de utilitários para diagnóstico, manutenção e otimização do 
 <img width="72%" src="https://streak-stats.demolab.com?user=ScxttZarek&amp;hide_border=true&amp;background=10141B&amp;ring=F97316&amp;fire=FB923C&amp;currStreakLabel=FB923C&amp;sideLabels=E5E7EB&amp;dates=9CA3AF&amp;currStreakNum=FFFFFF&amp;sideNums=FFFFFF" alt="Sequência de contribuições">
 
 
-[![Seguidores](https://img.shields.io/github/followers/ScxttZarek?style=for-the-badge&logo=github&label=Seguidores&color=F97316)](https://github.com/ScxttZarek?tab=followers) [![Repositórios](https://img.shields.io/badge/Portf%C3%B3lio-15%20projetos-181717?style=for-the-badge&logo=github)](https://github.com/ScxttZarek?tab=repositories)
+[![Seguidores](https://img.shields.io/github/followers/ScxttZarek?style=for-the-badge&logo=github&label=Seguidores&color=F97316)](https://github.com/ScxttZarek?tab=followers) [![Repositórios](https://img.shields.io/badge/Portf%C3%B3lio-21%20projetos-181717?style=for-the-badge&logo=github)](https://github.com/ScxttZarek?tab=repositories)
 
 </div>
 
