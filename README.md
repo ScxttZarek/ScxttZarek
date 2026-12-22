@@ -14,7 +14,7 @@ Desenvolvimento de software, aplicações web e automação. Gosto de explorar n
 ## Tecnologias e ferramentas
 
 <p align="center">
-  <img src="https://skillicons.dev/icons?i=html,css,js,ts,react,py,java,powershell,git,github,vscode,vercel,postgres" alt="HTML, CSS, JavaScript, TypeScript, React, Python, Java, PowerShell, Git, GitHub, VS Code, Vercel e PostgreSQL">
+  <img src="https://skillicons.dev/icons?i=html,css,js,ts,py,java,powershell,rust,cs,cpp,go,kotlin,lua,react,nextjs,nodejs,tailwind,postgres,sqlite,docker,linux,gradle,maven,git,github,githubactions,vscode,vercel&amp;perline=14" alt="HTML, CSS, JavaScript, TypeScript, Python, Java, PowerShell, Rust, C#, C++, Go, Kotlin, Lua, React, Next.js, Node.js, Tailwind CSS, PostgreSQL, SQLite, Docker, Linux, Gradle, Maven, Git, GitHub, GitHub Actions, VS Code e Vercel">
 </p>
 
 ## Em destaque
